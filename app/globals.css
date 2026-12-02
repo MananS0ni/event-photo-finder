@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-night: #1c1b1a;
+  --color-panel: #252321;
+  --color-raise: #2f2c29;
+  --color-line: #3b3733;
+  --color-paper: #efe9df;
+  --color-muted: #a39b8f;
+  --color-gold: #c9a961;
+  --color-gold-light: #dcc287;
+  --color-gold-dark: #a88a45;
+  --font-sans: var(--font-geist-sans);
+  --font-display: var(--font-cormorant);
+}
+
+body {
+  background: var(--color-night);
+  color: var(--color-paper);
+}
+
+.num { font-variant-numeric: lining-nums tabular-nums; }
+.fade-in { animation: fade 0.3s ease-out; }
+@keyframes fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .fade-in { animation: none; } }
