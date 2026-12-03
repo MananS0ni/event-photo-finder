@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { post } from "@/lib/client";
-import { btnGold } from "./styles";
+import { btnInk } from "./styles";
 
 export function Aperture({ className = "h-5 w-5" }) {
   return (
@@ -27,23 +27,30 @@ export const icons = {
   close: "M6 6l12 12M18 6 6 18",
   link: "M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",
   back: "M15 5l-7 7 7 7",
+  next: "M9 5l7 7-7 7",
   lock: "M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3",
+  grid: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+  brush: "M14 4l6 6-8 8H6v-6zM4 20h4",
+  external: "M14 4h6v6M20 4l-9 9M18 14v6H4V6h6",
+  check: "M5 12.5l4.5 4.5L19 7",
+  plus: "M12 5v14M5 12h14",
+  face: "M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M9 10h.01M15 10h.01M9.5 15a3.5 3.5 0 0 0 5 0",
 };
 
-export function Logo({ href = "/" }) {
+export function Logo({ href = "/", className = "" }) {
   return (
-    <Link href={href} className="flex items-center gap-2 font-medium tracking-tight">
-      <Aperture className="h-6 w-6 text-gold" />
+    <Link href={href} className={`flex items-center gap-2 font-medium tracking-tight ${className}`}>
+      <Aperture className="h-6 w-6 text-marigold" />
       Event Photo Finder
     </Link>
   );
 }
 
 // Photographer branding shown on the guest gallery: uploaded logo or a monogram.
-export function StudioMark({ studio, className = "h-10 w-10" }) {
-  if (studio.logo) return <img src={studio.logo} alt="" className={`${className} rounded-full object-cover`} />;
+export function StudioMark({ studio, className = "h-10 w-10", light = false }) {
+  if (studio.logo) return <img src={studio.logo} alt="" className={`${className} shrink-0 rounded-full object-cover`} />;
   const initials = studio.name.split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
-  return <span className={`${className} grid shrink-0 place-items-center rounded-full border border-gold/60 font-display text-lg text-gold`}>{initials}</span>;
+  return <span className={`${className} grid shrink-0 place-items-center rounded-full border font-display text-lg italic ${light ? "border-ivory/60 text-ivory" : "border-ink/25 text-ink"}`}>{initials}</span>;
 }
 
 export function DemoButton({ className = "", children = "Try the demo" }) {
@@ -53,11 +60,11 @@ export function DemoButton({ className = "", children = "Try the demo" }) {
     <button
       disabled={busy}
       onClick={async () => { setBusy(true); await post("/api/login", { demo: true }); router.push("/dashboard"); }}
-      className={`${btnGold} ${className}`}
+      className={`${btnInk} ${className}`}
     >
       {busy ? "Opening…" : children}
     </button>
   );
 }
 
-export { btn, btnGold, btnLine, card, input } from "./styles";
+export { btn, btnInk, btnLight, btnLine, card, input, label } from "./styles";

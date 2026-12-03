@@ -2,14 +2,14 @@
 
 For wedding and event photographers: upload the event gallery once, share one QR, and every guest takes a selfie to get only the photos they appear in.
 
-Portfolio demo. Golden Hour Studio, Ahmedabad and "Riya & Kabir's Wedding" are fictional; data resets every day (IST), visitor uploads included.
+Portfolio demo. Golden Hour Studio, Ahmedabad, "Riya & Kabir" and "Ishita & Arjun" are fictional; data resets every day (IST), visitor uploads included.
 
 ## Screens
 
 | URL | Screen |
 |---|---|
 | `/` | Landing page with one-click "Try the demo" |
-| `/login` → `/dashboard` | Photographer: events (photos, faces, guest searches), new event (name, date, cover), branding (studio name, city, logo) |
+| `/login` → `/dashboard` | Photographer (demo studio has 4 galleries: the wedding, plus Haldi and pre-wedding galleries cut from the same shoot, and an upcoming engagement with no photos yet): events (photos, faces, guest searches), new event (name, date, cover), branding (studio name, city, logo) |
 | `/dashboard/sample` | Event: upload many photos, face detection with progress, face boxes on each photo, set cover / remove, share link + QR, stats |
 | `/e/riya-kabir` | Guest (mobile-first): take a selfie or upload one, "N photos found", full-screen viewer, download one or all (zip). The sample event has "Try as Riya / Kabir" buttons |
 
@@ -34,6 +34,10 @@ npm test         # event + matching self-check
 No database needed locally: without `MONGODB_URI` the data lives in memory and resets when the server restarts.
 
 Sample face data (`lib/sample-faces.json`) is pre-computed from `public/sample/*.jpg`. After changing the sample photos run `node scripts/index-sample.cjs` (same models, run in Node).
+
+## Design
+
+Ivory "wedding album" look: Cormorant Garamond + Geist, ink buttons, one marigold accent for face boxes, upload progress and the selfie scan. Colours are in `app/globals.css`; motion is CSS only (`rise`, `pop`, `scan`) and turns off with reduced motion.
 
 ## Sample photos
 
