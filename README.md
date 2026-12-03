@@ -37,7 +37,7 @@ Sample face data (`lib/sample-faces.json`) is pre-computed from `public/sample/*
 
 ## Design
 
-Ivory "wedding album" look: Cormorant Garamond + Geist, ink buttons, one marigold accent for face boxes, upload progress and the selfie scan. Colours are in `app/globals.css`; motion is CSS only (`rise`, `pop`, `scan`) and turns off with reduced motion.
+Dark "darkroom" look, like a film contact sheet: near-black base, thin Cormorant Garamond, Geist Mono for frame numbers and counts, one amber safelight accent. No cards, gradients or blur: hairlines and the photos do the work. The selfie step is a camera viewfinder (focus box hunts, then locks); matches develop in like prints. Colours and motion are in `app/globals.css` (CSS only, off with reduced motion).
 
 ## Sample photos
 

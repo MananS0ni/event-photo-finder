@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { post } from "@/lib/client";
-import { btnInk } from "./styles";
+import { btnBone } from "./styles";
 
 export function Aperture({ className = "h-5 w-5" }) {
   return (
@@ -40,17 +40,28 @@ export const icons = {
 export function Logo({ href = "/", className = "" }) {
   return (
     <Link href={href} className={`flex items-center gap-2 font-medium tracking-tight ${className}`}>
-      <Aperture className="h-6 w-6 text-marigold" />
+      <Aperture className="h-5 w-5 text-amber" />
       Event Photo Finder
     </Link>
   );
 }
 
 // Photographer branding shown on the guest gallery: uploaded logo or a monogram.
-export function StudioMark({ studio, className = "h-10 w-10", light = false }) {
+export function StudioMark({ studio, className = "h-10 w-10" }) {
   if (studio.logo) return <img src={studio.logo} alt="" className={`${className} shrink-0 rounded-full object-cover`} />;
   const initials = studio.name.split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
-  return <span className={`${className} grid shrink-0 place-items-center rounded-full border font-display text-lg italic ${light ? "border-ivory/60 text-ivory" : "border-ink/25 text-ink"}`}>{initials}</span>;
+  return <span className={`${className} grid shrink-0 place-items-center rounded-full border border-bone/30 font-display text-lg font-light italic`}>{initials}</span>;
+}
+
+// Viewfinder corner marks, laid over a photo or the selfie.
+export function Brackets({ className = "border-bone/80", size = "h-5 w-5" }) {
+  const c = `absolute ${size} ${className}`;
+  return (
+    <span aria-hidden="true">
+      <span className={`${c} top-0 left-0 border-t border-l`} /><span className={`${c} top-0 right-0 border-t border-r`} />
+      <span className={`${c} bottom-0 left-0 border-b border-l`} /><span className={`${c} right-0 bottom-0 border-r border-b`} />
+    </span>
+  );
 }
 
 export function DemoButton({ className = "", children = "Try the demo" }) {
@@ -60,11 +71,11 @@ export function DemoButton({ className = "", children = "Try the demo" }) {
     <button
       disabled={busy}
       onClick={async () => { setBusy(true); await post("/api/login", { demo: true }); router.push("/dashboard"); }}
-      className={`${btnInk} ${className}`}
+      className={`${btnBone} ${className}`}
     >
       {busy ? "Opening…" : children}
     </button>
   );
 }
 
-export { btn, btnInk, btnLight, btnLine, card, input, label } from "./styles";
+export { btn, btnBone, btnLine, hair, input, meta } from "./styles";

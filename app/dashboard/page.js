@@ -5,45 +5,47 @@ import { useEffect, useState } from "react";
 import { fmtDate, post, useStudio } from "@/lib/client";
 import { toCanvas } from "@/lib/face";
 import { Shell } from "./header";
-import { Aperture, Icon, StudioMark, btnInk, btnLine, card, icons, input, label } from "@/components/ui";
+import { Aperture, Icon, StudioMark, btnBone, btnLine, hair, icons, input, meta } from "@/components/ui";
+
+const pad = (n) => String(n).padStart(2, "0");
 
 export default function Dashboard() {
   const [data, setData] = useStudio();
-  if (!data) return <main className="grid flex-1 place-items-center text-stone"><Aperture className="breathe h-8 w-8 text-marigold" /></main>;
+  if (!data) return <main className="grid flex-1 place-items-center"><Aperture className="breathe h-7 w-7 text-amber" /></main>;
   const sum = (k) => data.events.reduce((n, e) => n + e.stats[k], 0);
   const searches = sum("searches");
   return (
     <Shell studio={data.studio}>
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 sm:px-8">
-        <div className="mt-8 flex flex-wrap items-end justify-between gap-4 lg:mt-12">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 sm:px-10">
+        <div className="mt-10 flex flex-wrap items-end justify-between gap-4 lg:mt-14">
           <div>
-            <p className={label}>{data.studio.name}</p>
-            <h1 className="mt-1 font-display text-5xl font-medium tracking-tight">Your events</h1>
+            <p className={meta}>{data.studio.name} · {pad(data.events.length)} galleries</p>
+            <h1 className="mt-2 font-display text-6xl leading-none font-light">Events</h1>
           </div>
-          <a href="#new" className={`${btnInk} max-sm:hidden`}><Icon d={icons.plus} className="h-4 w-4" /> New event</a>
+          <a href="#new" className={`${btnBone} max-sm:hidden`}><Icon d={icons.plus} className="h-4 w-4" /> New event</a>
         </div>
 
-        <dl className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-4">
+        <dl className="mt-10 grid grid-cols-2 gap-px border-y border-edge bg-edge sm:grid-cols-4">
           {[
-            ["Galleries", data.events.length],
             ["Photos", sum("photos")],
+            ["Faces indexed", sum("faces")],
             ["Guest searches", searches],
             ["Found their photos", searches ? `${Math.round((sum("found") / searches) * 100)}%` : "–"],
           ].map(([k, v]) => (
-            <div key={k} className="bg-card px-5 py-4">
-              <dt className="text-sm text-stone">{k}</dt>
-              <dd className="num mt-1 font-display text-4xl font-medium">{v}</dd>
+            <div key={k} className="bg-black px-4 py-5">
+              <dt className={meta}>{k}</dt>
+              <dd className="num mt-1 font-display text-5xl font-light">{v}</dd>
             </div>
           ))}
         </dl>
 
-        <div className="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="mt-12 grid gap-x-8 gap-y-12 sm:grid-cols-2 xl:grid-cols-3">
           {data.events.map((e, i) => <EventCard key={e.id} e={e} i={i} />)}
           <NewEvent />
         </div>
 
         <Branding studio={data.studio} cover={data.events.find((e) => e.cover)?.cover} setData={setData} />
-        <button onClick={async () => confirm("Reset all demo data? Your uploads will be deleted.") && setData(await post("/api/studio", { action: "reset" }))} className="mt-10 text-sm text-stone underline-offset-4 hover:text-ink hover:underline">
+        <button onClick={async () => confirm("Reset all demo data? Your uploads will be deleted.") && setData(await post("/api/studio", { action: "reset" }))} className="mt-12 text-sm text-ash underline-offset-4 hover:text-bone hover:underline">
           Reset demo data
         </button>
       </main>
@@ -56,27 +58,22 @@ const upcoming = (date) => date > new Date().toLocaleDateString("en-CA");
 function EventCard({ e, i }) {
   const live = e.stats.photos > 0;
   return (
-    <Link href={`/dashboard/${e.id}`} className="rise group block" style={{ animationDelay: `${i * 70}ms` }}>
-      <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-sand">
+    <Link href={`/dashboard/${e.id}`} className="rise group block" style={{ animationDelay: `${i * 80}ms` }}>
+      <div className="relative aspect-[4/3] overflow-hidden bg-film">
         {e.cover ? (
-          <img src={e.cover} alt="" className="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.04]" />
+          <img src={e.cover} alt="" className="h-full w-full object-cover opacity-90 transition duration-700 ease-out group-hover:scale-[1.03] group-hover:opacity-100" />
         ) : (
-          <div className="grid h-full place-items-center text-center text-stone">
-            <div><Aperture className="mx-auto h-9 w-9 text-ink/25" /><p className="mt-3 text-sm">Upload photos after the event</p></div>
+          <div className={`${hair} grid h-full place-items-center border-dashed text-center`}>
+            <div><Aperture className="mx-auto h-8 w-8 text-bone/20" /><p className={`${meta} mt-3`}>No frames yet · upload after the event</p></div>
           </div>
         )}
-        <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-ivory/95 px-2.5 py-1 text-xs font-medium">
-          <span className={`h-1.5 w-1.5 rounded-full ${live ? "bg-marigold" : "bg-stone/50"}`} />
-          {live ? "Live for guests" : upcoming(e.date) ? "Upcoming" : "No photos yet"}
-        </span>
       </div>
-      <p className="mt-4 font-display text-[28px] font-medium leading-tight transition group-hover:text-marigold-deep">{e.name}</p>
-      <p className="mt-0.5 text-sm text-stone">{fmtDate(e.date)}</p>
-      <p className="num mt-3 flex gap-4 text-sm text-stone">
-        <span><b className="font-medium text-ink">{e.stats.photos}</b> photos</span>
-        <span><b className="font-medium text-ink">{e.stats.faces}</b> faces</span>
-        <span><b className="font-medium text-ink">{e.stats.searches}</b> searches</span>
-      </p>
+      <div className={`${meta} mt-3 flex items-center justify-between`}>
+        <span>{pad(i + 1)} · {fmtDate(e.date)}</span>
+        <span className="flex items-center gap-1.5"><span className={`h-1.5 w-1.5 rounded-full ${live ? "bg-amber" : "bg-ash/40"}`} />{live ? "live" : upcoming(e.date) ? "upcoming" : "empty"}</span>
+      </div>
+      <p className="mt-1.5 font-display text-[30px] leading-tight font-light transition group-hover:text-amber">{e.name}</p>
+      <p className={`${meta} num mt-2`}>{e.stats.photos} frames · {e.stats.faces} faces · {e.stats.searches} searches</p>
     </Link>
   );
 }
@@ -107,28 +104,26 @@ function NewEvent() {
   }
 
   if (!open) return (
-    <button id="new" onClick={() => setOpen(true)} className="group grid aspect-[4/3] place-items-center rounded-2xl border border-dashed border-ink/20 text-stone transition hover:border-ink/40 hover:bg-card hover:text-ink">
-      <span className="text-center">
-        <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-sand transition group-hover:bg-ink group-hover:text-ivory"><Icon d={icons.plus} /></span>
-        <span className="mt-3 block font-display text-2xl font-medium text-ink">New event</span>
-        <span className="text-sm">A wedding, sangeet, birthday…</span>
-      </span>
+    <button id="new" onClick={() => setOpen(true)} className="flex aspect-[4/3] flex-col items-center justify-center border border-dashed border-edge text-ash transition hover:border-bone/40 hover:text-bone">
+      <Icon d={icons.plus} className="h-6 w-6" />
+      <span className="mt-3 font-display text-3xl font-light text-bone">New event</span>
+      <span className={`${meta} mt-1`}>wedding · sangeet · birthday</span>
     </button>
   );
 
   return (
-    <form id="new" onSubmit={submit} className={`${card} fade-in flex flex-col gap-3 p-5`}>
-      <p className="font-display text-2xl font-medium">New event</p>
+    <form id="new" onSubmit={submit} className={`${hair} fade-in flex flex-col gap-3 p-5`}>
+      <p className="font-display text-3xl font-light">New event</p>
       <input name="name" required autoFocus maxLength={80} placeholder="e.g. Mehta & Shah Sangeet" className={input} aria-label="Event name" />
-      <input name="date" type="date" required className={input} aria-label="Event date" />
-      <label className="text-sm text-stone">
+      <input name="date" type="date" required className={`${input} [color-scheme:dark]`} aria-label="Event date" />
+      <label className={meta}>
         Cover photo (optional)
-        <input name="cover" type="file" accept="image/*" className="mt-1 block w-full text-sm file:mr-3 file:rounded-full file:border-0 file:bg-sand file:px-4 file:py-2 file:text-ink" />
+        <input name="cover" type="file" accept="image/*" className="mt-1.5 block w-full font-sans text-sm text-ash file:mr-3 file:rounded-[3px] file:border-0 file:bg-film file:px-4 file:py-2 file:text-bone" />
       </label>
-      {error && <p className="text-sm text-red-700" role="alert">{error}</p>}
+      {error && <p className="text-sm text-red-300" role="alert">{error}</p>}
       <div className="mt-auto flex gap-2">
         <button type="button" onClick={() => setOpen(false)} className={btnLine}>Cancel</button>
-        <button disabled={busy} className={`${btnInk} flex-1`}>{busy ? "Creating…" : "Create event"}</button>
+        <button disabled={busy} className={`${btnBone} flex-1`}>{busy ? "Creating…" : "Create event"}</button>
       </div>
     </form>
   );
@@ -152,35 +147,35 @@ function Branding({ studio, cover, setData }) {
   }
 
   return (
-    <section id="branding" className={`${card} mt-16 grid scroll-mt-20 overflow-hidden md:grid-cols-[1fr_22rem]`}>
+    <section id="branding" className={`${hair} mt-20 grid scroll-mt-20 md:grid-cols-[1fr_22rem]`}>
       <form onSubmit={save} className="space-y-3 p-6 sm:p-8">
-        <h2 className="font-display text-3xl font-medium">Your branding</h2>
-        <p className="text-sm text-stone">Your name and logo sit at the top of every guest gallery, so guests remember who took the photos.</p>
+        <p className={meta}>Branding</p>
+        <h2 className="font-display text-4xl font-light">Your name on every gallery</h2>
+        <p className="text-sm text-ash">Shown at the top of the guest page, so guests remember who took the photos.</p>
         <input name="name" required value={name} onChange={(e) => setName(e.target.value)} className={`${input} mt-2`} aria-label="Studio name" />
         <input name="city" value={city} onChange={(e) => setCity(e.target.value)} placeholder="City" className={input} aria-label="City" />
         <div className="flex flex-wrap items-center gap-3 pt-1">
-          <label className={`${btnLine} cursor-pointer text-sm`}>
+          <label className={`${btnLine} cursor-pointer`}>
             <Icon d={icons.upload} className="h-4 w-4" /> Upload logo
             <input type="file" accept="image/*" className="sr-only" onChange={(e) => pickLogo(e.target.files[0])} />
           </label>
-          {logo && <button type="button" onClick={() => setLogo(null)} className="text-sm text-stone hover:text-ink">Remove logo</button>}
+          {logo && <button type="button" onClick={() => setLogo(null)} className="text-sm text-ash hover:text-bone">Remove logo</button>}
         </div>
         <div className="flex items-center gap-3 pt-3">
-          <button className={btnInk}>Save branding</button>
-          {msg && <span className="fade-in inline-flex items-center gap-1 text-sm text-stone" role="status">{msg === "Saved" && <Icon d={icons.check} className="h-4 w-4 text-marigold-deep" />}{msg}</span>}
+          <button className={btnBone}>Save branding</button>
+          {msg && <span className="fade-in inline-flex items-center gap-1 text-sm text-ash" role="status">{msg === "Saved" && <Icon d={icons.check} className="h-4 w-4 text-amber" />}{msg}</span>}
         </div>
       </form>
-      <div className="relative min-h-72 bg-night">
-        {cover && <img src={cover} alt="" className="absolute inset-0 h-full w-full object-cover opacity-80" />}
-        <div className="absolute inset-0 bg-gradient-to-b from-night/70 via-transparent to-night/80" />
-        <p className="absolute right-4 bottom-4 text-xs text-ivory/70">What guests see</p>
-        <div className="relative flex items-center gap-3 p-5 text-ivory">
-          <StudioMark studio={{ name: name || "Studio", logo }} light />
+      <div className="relative min-h-72 border-t border-edge md:border-t-0 md:border-l">
+        {cover && <img src={cover} alt="" className="absolute inset-0 h-full w-full object-cover opacity-60" />}
+        <div className="relative flex items-center gap-3 bg-black/70 px-5 py-4">
+          <StudioMark studio={{ name: name || "Studio", logo }} />
           <div className="leading-tight">
-            <p className="font-medium">{name || "Your studio"}</p>
-            <p className="text-sm text-ivory/70">{city}</p>
+            <p className="text-sm">{name || "Your studio"}</p>
+            <p className={meta}>{city}</p>
           </div>
         </div>
+        <p className={`${meta} absolute right-4 bottom-3 bg-black/70 px-1.5 py-0.5`}>guest view</p>
       </div>
     </section>
   );
